@@ -39,6 +39,12 @@ button{background:#166534;color:white;border:0;font-weight:bold}
 <button onclick="logout()">Logout</button>
 
 <div id="adminArea" hidden>
+ <h3>Add New Member</h3>
+<input id="newMemberName" type="text" placeholder="Full Name">
+<input id="newMemberPhone" type="tel" placeholder="Phone Number">
+<input id="newMemberPassword" type="password" placeholder="Password">
+<button onclick="addMember()">Add Member</button>
+<p id="memberMessage"></p>
 <h3>Record Contribution</h3>
 <select id="member"></select>
 <input id="amount" type="number" placeholder="Amount">
