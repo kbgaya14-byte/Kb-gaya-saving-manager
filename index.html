@@ -124,7 +124,40 @@ async function saveContribution(){
  document.getElementById("note").value="";
  await loadRecords();
 }
+async function addMember(){
+ const full_name=document.getElementById("newMemberName").value.trim();
+ const phone_number=document.getElementById("newMemberPhone").value.trim();
+ const password=document.getElementById("newMemberPassword").value;
 
+ if(!full_name||!phone_number||!password){
+  alert("Enter name, phone number and password.");
+  return;
+ }
+
+ const msg=document.getElementById("memberMessage");
+ msg.textContent="Adding member...";
+
+ const {data,error}=await db.functions.invoke("create-member",{
+  body:{full_name,phone_number,password}
+ });
+
+ if(error){
+  msg.textContent="Error: "+error.message;
+  return;
+ }
+
+ if(data?.error){
+  msg.textContent="Error: "+data.error;
+  return;
+ }
+
+ msg.textContent="Member added successfully!";
+ document.getElementById("newMemberName").value="";
+ document.getElementById("newMemberPhone").value="";
+ document.getElementById("newMemberPassword").value="";
+
+ await loadMembers();
+}
 async function loadRecords(){
  const {data,error}=await db.from("contributions")
  .select("id,amount,paid_on,note")
