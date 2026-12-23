@@ -1,89 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14532d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K.B Gaya Saving Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#f1f5f2;margin:0;padding:18px}
+main{max-width:600px;margin:auto}
+header{background:#14532d;color:white;padding:20px;border-radius:12px}
+section{background:white;padding:18px;margin-top:15px;border-radius:12px}
+input,button,textarea,select{box-sizing:border-box;width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:7px}
+button{background:#166534;color:white;border:0;font-weight:bold}
+.record{padding:12px;border-bottom:1px solid #ddd}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h2>K.B Gaya Saving Manager</h2>
+<p>Daily Contributions Management</p>
+</header>
 
-import { createClient } from "npm:@supabase/supabase-js@2";
+<section id="login">
+<h3>Admin Login</h3>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="message"></p>
+</section>
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+<section id="dashboard" hidden>
+<h3 id="welcome">Dashboard</h3>
+<button onclick="logout()">Logout</button>
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+<div id="adminArea" hidden>
+ <h3>Add New Member</h3>
+<input id="newMemberName" type="text" placeholder="Full Name">
+<input id="newMemberPhone" type="tel" placeholder="Phone Number">
+<input id="newMemberPassword" type="password" placeholder="Password">
+<button onclick="addMember()">Add Member</button>
+<p id="memberMessage"></p>
+<h3>Record Contribution</h3>
+<select id="member"></select>
+<input id="amount" type="number" placeholder="Amount">
+<input id="paidOn" type="date">
+<textarea id="note" placeholder="Note"></textarea>
+<button onclick="saveContribution()">Save Contribution</button>
+<p id="saveMessage"></p>
+</div>
 
-  try {
-    const url = Deno.env.get("SUPABASE_URL")!;
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+<h3>Contribution Records</h3>
+<div id="records">Loading...</div>
+</section>
+</main>
 
-    const token = req.headers.get("Authorization")?.replace("Bearer ", "");
-    if (!token) throw new Error("Please log in first.");
+<script>
+const SUPABASE_URL = "https://nvpyujvjriclkcnwoyym.supabase.co";
+const SUPABASE_KEY = "sb_publishable_FYGdjl48Ug0XcpgHZNWHKA_PFHAtIi7";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser;
 
-    const authClient = createClient(url, anonKey);
-    const { data, error } = await authClient.auth.getUser(token);
+async function login(){
+ const msg=document.getElementById("message");
+ msg.textContent="Please wait...";
+ const {data,error}=await db.auth.signInWithPassword({
+  email:document.getElementById("email").value.trim(),
+  password:document.getElementById("password").value
+ });
+ if(error){msg.textContent=error.message;return;}
+ currentUser=data.user;
+ await loadDashboard();
+}
 
-    if (error || !data.user) throw new Error("Invalid login.");
+async function loadDashboard(){
+ const {data:p,error}=await db.from("profiles")
+ .select("id,full_name,role").eq("id",currentUser.id).single();
 
-    const adminClient = createClient(url, serviceKey);
+ if(error){alert("Profile error: "+error.message);return;}
 
-    const { data: profile } = await adminClient
-      .from("profiles")
-      .select("role")
-      .eq("id", data.user.id)
-      .single();
+ document.getElementById("login").hidden=true;
+ document.getElementById("dashboard").hidden=false;
+ document.getElementById("welcome").textContent="Welcome, "+p.full_name;
 
-    if (profile?.role !== "admin") {
-      throw new Error("Only admin can add members.");
-    }
+ if(p.role==="admin"){
+  document.getElementById("adminArea").hidden=false;
+  await loadMembers();
+ }
+ await loadRecords();
+}
 
-    const { full_name, phone_number, password } = await req.json();
+async function loadMembers(){
+ const {data,error}=await db.from("profiles")
+ .select("id,full_name").eq("role","member").order("full_name");
+ if(error){alert("Members: "+error.message);return;}
+ const s=document.getElementById("member");
+ s.innerHTML="";
+ data.forEach(m=>{
+  const o=document.createElement("option");
+  o.value=m.id;o.textContent=m.full_name;s.appendChild(o);
+ });
+}
 
-    if (!full_name || !phone_number || !password) {
-      throw new Error("Name, phone and password are required.");
-    }
+async function saveContribution(){
+ const member_id=document.getElementById("member").value;
+ const amount=Number(document.getElementById("amount").value);
+ const paid_on=document.getElementById("paidOn").value;
+ if(!member_id||amount<=0||!paid_on){
+  alert("Choose a member and enter amount and date.");return;
+ }
+ const {error}=await db.from("contributions").insert({
+  member_id,amount,paid_on,
+  note:document.getElementById("note").value,
+  created_by:currentUser.id
+ });
+ if(error){document.getElementById("saveMessage").textContent=error.message;return;}
+ document.getElementById("saveMessage").textContent="Saved successfully!";
+ document.getElementById("amount").value="";
+ document.getElementById("note").value="";
+ await loadRecords();
+}
+async function addMember(){
+ const full_name=document.getElementById("newMemberName").value.trim();
+ const phone_number=document.getElementById("newMemberPhone").value.trim();
+ const password=document.getElementById("newMemberPassword").value;
 
-    const cleanPhone = phone_number.replace(/\D/g, "");
-    const email = cleanPhone + "@members.kbgaya.local";
+ if(!full_name||!phone_number||!password){
+  alert("Enter name, phone number and password.");
+  return;
+ }
 
-    const { data: newUser, error: createError } =
-      await adminClient.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-        user_metadata: { full_name, phone_number },
-      });
+ const msg=document.getElementById("memberMessage");
+ msg.textContent="Adding member...";
 
-    if (createError) throw createError;
+ const {data,error}=await db.functions.invoke("create-member",{
+  body:{full_name,phone_number,password}
+ });
 
-    const { error: insertError } = await adminClient
-      .from("profiles")
-      .insert({
-        id: newUser.user.id,
-        full_name,
-        phone_number,
-        email,
-        role: "member",
-      });
+ if(error){
+  msg.textContent="Error: "+error.message;
+  return;
+ }
 
-    if (insertError) {
-      await adminClient.auth.admin.deleteUser(newUser.user.id);
-      throw insertError;
-    }
+ if(data?.error){
+  msg.textContent="Error: "+data.error;
+  return;
+ }
 
-    return new Response(
-      JSON.stringify({ success: true }),
-      {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
-  } catch (error) {
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
-  }
-});
+ msg.textContent="Member added successfully!";
+ document.getElementById("newMemberName").value="";
+ document.getElementById("newMemberPhone").value="";
+ document.getElementById("newMemberPassword").value="";
+
+ await loadMembers();
+}
+async function loadRecords(){
+ const {data,error}=await db.from("contributions")
+ .select("id,amount,paid_on,note")
+ .order("paid_on",{ascending:false});
+ const box=document.getElementById("records");
+ if(error){box.textContent=error.message;return;}
+ box.innerHTML="";
+ data.forEach(r=>{
+  const d=document.createElement("div");
+  d.className="record";
+  d.textContent="₦"+Number(r.amount).toLocaleString()+" — "+r.paid_on+(r.note?" — "+r.note:"");
+  box.appendChild(d);
+ });
+ if(!data.length)box.textContent="No contributions yet.";
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+</script>
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("Service Worker registered"))
+      .catch(error => console.log("Service Worker error:", error));
+  });
+}
+</script>
+</body>
+</html>
+const SUPABASE_KEY = "sb_publishable_FYGdjl48Ug0XcpgHZNWHKA_PFHAtIi7";
