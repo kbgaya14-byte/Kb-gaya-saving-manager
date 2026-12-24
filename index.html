@@ -142,14 +142,19 @@ async function addMember(){
  });
 
  if(error){
-  msg.textContent="Error: "+error.message;
+  let details=error.message;
+  try{
+    const body=await error.context.json();
+    details=body.error || body.message || JSON.stringify(body);
+  }catch(e){}
+  msg.textContent="Error: "+details;
   return;
- }
+}
 
- if(data?.error){
+if(data?.error){
   msg.textContent="Error: "+data.error;
   return;
- }
+}
 
  msg.textContent="Member added successfully!";
  document.getElementById("newMemberName").value="";
