@@ -28,7 +28,7 @@ button{background:#166534;color:white;border:0;font-weight:bold}
 
 <section id="login">
 <h3>Admin Login</h3>
-<input id="email" type="email" placeholder="Email">
+<input id="email" type="text" placeholder="Email or Phone Number">
 <input id="password" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
 <p id="message"></p>
@@ -68,11 +68,29 @@ let currentUser;
 async function login(){
  const msg=document.getElementById("message");
  msg.textContent="Please wait...";
+
+ const loginInput=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+
+ let email;
+
+ if(loginInput.includes("@")){
+   email=loginInput;
+ }else{
+   const phone=loginInput.replace(/\D/g,"");
+   email=phone+"@members.kbgaya.local";
+ }
+
  const {data,error}=await db.auth.signInWithPassword({
-  email:document.getElementById("email").value.trim(),
-  password:document.getElementById("password").value
+  email:email,
+  password:password
  });
- if(error){msg.textContent=error.message;return;}
+
+ if(error){
+  msg.textContent=error.message;
+  return;
+ }
+
  currentUser=data.user;
  await loadDashboard();
 }
