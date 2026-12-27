@@ -72,19 +72,21 @@ async function login(){
  const loginInput=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
 
- let email;
+ let credentials;
 
  if(loginInput.includes("@")){
-   email=loginInput;
+   credentials={
+     email:loginInput,
+     password:password
+   };
  }else{
-   const phone=loginInput.replace(/\D/g,"");
-   email=phone+"@members.kbgaya.local";
+   credentials={
+     phone:loginInput,
+     password:password
+   };
  }
 
- const {data,error}=await db.auth.signInWithPassword({
-  email:email,
-  password:password
- });
+ const {data,error}=await db.auth.signInWithPassword(credentials);
 
  if(error){
   msg.textContent=error.message;
