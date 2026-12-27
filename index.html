@@ -81,7 +81,7 @@ async function login(){
    };
  }else{
    credentials={
-     phone:loginInput,
+     phone:loginInput.startsWith("+") ? loginInput : "+" + loginInput,
      password:password
    };
  }
