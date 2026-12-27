@@ -81,10 +81,11 @@ async function login(){
    };
  }else{
    credentials={
-     phone:loginInput.startsWith("+") ? loginInput : "+" + loginInput,
-     password:password
-   };
- }
+     const phone=loginInput.replace(/\D/g,"");
+credentials={
+ email:phone+"@members.kbgaya.local",
+ password:password
+};
 
  const {data,error}=await db.auth.signInWithPassword(credentials);
 
