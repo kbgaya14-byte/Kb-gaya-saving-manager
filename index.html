@@ -80,12 +80,12 @@ async function login(){
      password:password
    };
  }else{
+   const phone=loginInput.replace(/\D/g,"");
    credentials={
-     const phone=loginInput.replace(/\D/g,"");
-credentials={
- email:phone+"@members.kbgaya.local",
- password:password
-};
+     email:phone+"@members.kbgaya.local",
+     password:password
+   };
+ }
 
  const {data,error}=await db.auth.signInWithPassword(credentials);
 
@@ -97,7 +97,6 @@ credentials={
  currentUser=data.user;
  await loadDashboard();
 }
-
 async function loadDashboard(){
  const {data:p,error}=await db.from("profiles")
  .select("id,full_name,role").eq("id",currentUser.id).single();
