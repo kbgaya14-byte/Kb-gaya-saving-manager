@@ -184,11 +184,25 @@ if(data?.error){
  await loadMembers();
 }
 async function loadRecords(){
- const {data,error}=await db.from("contributions")
+ const {data:p,error:profileError}=await db.from("profiles")
+ .select("id,role").eq("id",currentUser.id).single();
+
+ const box=document.getElementById("records");
+
+ if(profileError){box.textContent=profileError.message;return;}
+
+ let query=db.from("contributions")
  .select("id,amount,paid_on,note")
  .order("paid_on",{ascending:false});
- const box=document.getElementById("records");
+
+ if(p.role==="member"){
+  query=query.eq("member_id",p.id);
+ }
+
+ const {data,error}=await query;
+
  if(error){box.textContent=error.message;return;}
+
  box.innerHTML="";
  data.forEach(r=>{
   const d=document.createElement("div");
@@ -196,6 +210,7 @@ async function loadRecords(){
   d.textContent="₦"+Number(r.amount).toLocaleString()+" — "+r.paid_on+(r.note?" — "+r.note:"");
   box.appendChild(d);
  });
+
  if(!data.length)box.textContent="No contributions yet.";
 }
 
