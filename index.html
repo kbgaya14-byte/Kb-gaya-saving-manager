@@ -247,6 +247,34 @@ if(data?.error){
 
  if(!data.length)box.textContent="No contributions yet.";
 }
+ async function showMonthlyReport(){
+ const month=document.getElementById("reportMonth").value;
+ const result=document.getElementById("monthlyResult");
+
+ if(!month){
+  result.textContent="Please select a month.";
+  return;
+ }
+
+ const start=month+"-01";
+ const next=new Date(month+"-01");
+ next.setMonth(next.getMonth()+1);
+ const end=next.getFullYear()+"-"+String(next.getMonth()+1).padStart(2,"0")+"-01";
+
+ const {data,error}=await db.from("contributions")
+  .select("amount")
+  .gte("paid_on",start)
+  .lt("paid_on",end);
+
+ if(error){
+  result.textContent=error.message;
+  return;
+ }
+
+ const total=data.reduce((sum,r)=>sum+Number(r.amount),0);
+
+ result.textContent="Total for "+month+": ₦"+total.toLocaleString();
+ }
 async function logout(){
  await db.auth.signOut();
  location.reload();
