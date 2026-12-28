@@ -204,6 +204,17 @@ async function loadRecords(){
  if(error){box.textContent=error.message;return;}
 
  box.innerHTML="";
+
+ const total=data.reduce((sum,r)=>sum+Number(r.amount),0);
+
+ const summary=document.createElement("div");
+ summary.className="record";
+ summary.style.fontWeight="bold";
+ summary.style.fontSize="18px";
+ summary.textContent="Total Contributions: ₦"+total.toLocaleString();
+
+ box.appendChild(summary);
+
  data.forEach(r=>{
   const d=document.createElement("div");
   d.className="record";
