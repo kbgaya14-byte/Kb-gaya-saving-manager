@@ -182,12 +182,12 @@ if(data?.error){
  document.getElementById("newMemberPassword").value="";
 
  await loadMembers();
-}async function loadRecords(){
+}
+ async function loadRecords(){
  const {data:p,error:profileError}=await db.from("profiles")
  .select("id,role").eq("id",currentUser.id).single();
 
  const box=document.getElementById("records");
-
  if(profileError){box.textContent=profileError.message;return;}
 
  let query=db.from("contributions")
@@ -199,32 +199,37 @@ if(data?.error){
  }
 
  const {data,error}=await query;
-
  if(error){box.textContent=error.message;return;}
 
  box.innerHTML="";
 
  const total=data.reduce((sum,r)=>sum+Number(r.amount),0);
 
- const summary=document.createElement("div");
- summary.className="record";
- summary.style.fontWeight="bold";
- summary.textContent="Total Contributions: ₦"+total.toLocaleString();
- box.appendChild(summary);
+ function addSummary(label,amount){
+  const d=document.createElement("div");
+  d.className="record";
+  d.style.fontWeight="bold";
+  d.textContent=label+": ₦"+amount.toLocaleString();
+  box.appendChild(d);
+ }
+
+ addSummary("Total Contributions",total);
 
  if(p.role==="admin"){
   const now=new Date();
   const today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  const month=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
 
   const todayTotal=data
    .filter(r=>r.paid_on===today)
    .reduce((sum,r)=>sum+Number(r.amount),0);
 
-  const daily=document.createElement("div");
-  daily.className="record";
-  daily.style.fontWeight="bold";
-  daily.textContent="Today's Collection: ₦"+todayTotal.toLocaleString();
-  box.appendChild(daily);
+  const monthTotal=data
+   .filter(r=>r.paid_on.startsWith(month))
+   .reduce((sum,r)=>sum+Number(r.amount),0);
+
+  addSummary("Today's Collection",todayTotal);
+  addSummary("Monthly Collection",monthTotal);
  }
 
  data.forEach(r=>{
