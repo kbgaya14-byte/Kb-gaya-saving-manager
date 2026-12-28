@@ -182,8 +182,7 @@ if(data?.error){
  document.getElementById("newMemberPassword").value="";
 
  await loadMembers();
-}
-async function loadRecords(){
+}async function loadRecords(){
  const {data:p,error:profileError}=await db.from("profiles")
  .select("id,role").eq("id",currentUser.id).single();
 
@@ -210,10 +209,23 @@ async function loadRecords(){
  const summary=document.createElement("div");
  summary.className="record";
  summary.style.fontWeight="bold";
- summary.style.fontSize="18px";
  summary.textContent="Total Contributions: ₦"+total.toLocaleString();
-
  box.appendChild(summary);
+
+ if(p.role==="admin"){
+  const now=new Date();
+  const today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+
+  const todayTotal=data
+   .filter(r=>r.paid_on===today)
+   .reduce((sum,r)=>sum+Number(r.amount),0);
+
+  const daily=document.createElement("div");
+  daily.className="record";
+  daily.style.fontWeight="bold";
+  daily.textContent="Today's Collection: ₦"+todayTotal.toLocaleString();
+  box.appendChild(daily);
+ }
 
  data.forEach(r=>{
   const d=document.createElement("div");
@@ -224,7 +236,6 @@ async function loadRecords(){
 
  if(!data.length)box.textContent="No contributions yet.";
 }
-
 async function logout(){
  await db.auth.signOut();
  location.reload();
