@@ -325,6 +325,63 @@ if(data?.error){
 
  result.innerHTML=html;
 }
+ async function showMemberHistory(){
+ const memberId=document.getElementById("historyMember").value;
+ const result=document.getElementById("historyResult");
+
+ if(!memberId){
+  result.textContent="Please select a member.";
+  return;
+ }
+
+ result.textContent="Loading history...";
+
+ const {data:member,error:memberError}=await db.from("profiles")
+  .select("full_name")
+  .eq("id",memberId)
+  .single();
+
+ if(memberError){
+  result.textContent=memberError.message;
+  return;
+ }
+
+ const {data:records,error}=await db.from("contributions")
+  .select("amount,paid_on,note")
+  .eq("member_id",memberId)
+  .order("paid_on",{ascending:false});
+
+ if(error){
+  result.textContent=error.message;
+  return;
+ }
+
+ let total=0;
+ result.innerHTML="";
+
+ const heading=document.createElement("h3");
+ heading.textContent="History: "+member.full_name;
+ result.appendChild(heading);
+
+ records.forEach(r=>{
+  total+=Number(r.amount);
+
+  const item=document.createElement("div");
+  item.className="record";
+  item.textContent="₦"+Number(r.amount).toLocaleString()
+   +" — "+r.paid_on+(r.note?" — "+r.note:"");
+
+  result.appendChild(item);
+ });
+
+ const summary=document.createElement("h3");
+ summary.textContent="Total Contributions: ₦"+total.toLocaleString();
+ result.appendChild(summary);
+
+ if(!records.length){
+  result.textContent="No contributions found for this member.";
+ }
+ }
 async function logout(){
  await db.auth.signOut();
  location.reload();
