@@ -383,6 +383,43 @@ if(data?.error){
   result.textContent="No contributions found for this member.";
  }
  }
+ function printMonthlyReport(){
+ const report=document.getElementById("monthlyResult");
+
+ if(!report.innerHTML.trim()){
+  alert("Please generate a monthly report first.");
+  return;
+ }
+
+ const printWindow=window.open("","_blank");
+
+ if(!printWindow){
+  alert("Please allow pop-ups to print the report.");
+  return;
+ }
+
+ printWindow.document.write(`
+  <html>
+  <head>
+   <title>K.B Gaya Saving Manager - Monthly Report</title>
+   <style>
+    body{font-family:Arial;padding:25px;}
+    h2,h3{text-align:center;}
+    .record{padding:8px;border-bottom:1px solid #ddd;}
+   </style>
+  </head>
+  <body>
+   <h2>K.B Gaya Saving Manager</h2>
+   <h3>Monthly Contribution Report</h3>
+   ${report.innerHTML}
+  </body>
+  </html>
+ `);
+
+ printWindow.document.close();
+ printWindow.focus();
+ printWindow.print();
+ }
 async function logout(){
  await db.auth.signOut();
  location.reload();
