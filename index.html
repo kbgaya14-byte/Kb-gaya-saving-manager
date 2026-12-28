@@ -222,11 +222,21 @@ if(data?.error){
  await loadMembers();
 }
  async function loadRecords(){
+ async function loadRecords(){
  const {data:p,error:profileError}=await db.from("profiles")
  .select("id,role").eq("id",currentUser.id).single();
 
  const box=document.getElementById("records");
- if(profileError){box.textContent=profileError.message;return;}
+ const stats=document.getElementById("adminStatistics");
+
+ if(profileError){
+  box.textContent=profileError.message;
+  return;
+ }
+
+ if(stats){
+  stats.style.display=p.role==="admin"?"block":"none";
+ }
 
  let query=db.from("contributions")
  .select("id,amount,paid_on,note")
@@ -237,7 +247,11 @@ if(data?.error){
  }
 
  const {data,error}=await query;
- if(error){box.textContent=error.message;return;}
+
+ if(error){
+  box.textContent=error.message;
+  return;
+ }
 
  box.innerHTML="";
 
@@ -258,13 +272,24 @@ if(data?.error){
   const today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
   const month=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
 
-  const todayTotal=data
-   .filter(r=>r.paid_on===today)
+  const todayTotal=data.filter(r=>r.paid_on===today)
    .reduce((sum,r)=>sum+Number(r.amount),0);
 
-  const monthTotal=data
-   .filter(r=>r.paid_on.startsWith(month))
+  const monthTotal=data.filter(r=>r.paid_on.startsWith(month))
    .reduce((sum,r)=>sum+Number(r.amount),0);
+
+  const {data:members,error:memberError}=await db.from("profiles")
+   .select("id").eq("role","member");
+
+  if(memberError){
+   alert(memberError.message);
+   return;
+  }
+
+  document.getElementById("totalMembers").textContent=members.length;
+  document.getElementById("totalSavings").textContent="₦"+total.toLocaleString();
+  document.getElementById("todaySavings").textContent="₦"+todayTotal.toLocaleString();
+  document.getElementById("monthSavings").textContent="₦"+monthTotal.toLocaleString();
 
   addSummary("Today's Collection",todayTotal);
   addSummary("Monthly Collection",monthTotal);
@@ -277,7 +302,9 @@ if(data?.error){
   box.appendChild(d);
  });
 
- if(!data.length)box.textContent="No contributions yet.";
+ if(!data.length){
+  box.innerHTML+="<p>No contributions yet.</p>";
+ }
 }
  async function showMonthlyReport(){
  const month=document.getElementById("reportMonth").value;
