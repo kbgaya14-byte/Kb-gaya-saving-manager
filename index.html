@@ -131,12 +131,28 @@ async function loadDashboard(){
 async function loadMembers(){
  const {data,error}=await db.from("profiles")
  .select("id,full_name").eq("role","member").order("full_name");
- if(error){alert("Members: "+error.message);return;}
+
+ if(error){
+  alert("Members: "+error.message);
+  return;
+ }
+
  const s=document.getElementById("member");
  s.innerHTML="";
+
+ const h=document.getElementById("historyMember");
+ h.innerHTML='<option value="">Select Member</option>';
+
  data.forEach(m=>{
   const o=document.createElement("option");
-  o.value=m.id;o.textContent=m.full_name;s.appendChild(o);
+  o.value=m.id;
+  o.textContent=m.full_name;
+  s.appendChild(o);
+
+  const ho=document.createElement("option");
+  ho.value=m.id;
+  ho.textContent=m.full_name;
+  h.appendChild(ho);
  });
 }
 
