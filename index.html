@@ -256,13 +256,15 @@ if(data?.error){
   return;
  }
 
+ result.textContent="Loading report...";
+
  const start=month+"-01";
  const next=new Date(month+"-01");
  next.setMonth(next.getMonth()+1);
  const end=next.getFullYear()+"-"+String(next.getMonth()+1).padStart(2,"0")+"-01";
 
- const {data,error}=await db.from("contributions")
-  .select("amount")
+ const {data:records,error}=await db.from("contributions")
+  .select("member_id,amount")
   .gte("paid_on",start)
   .lt("paid_on",end);
 
@@ -271,10 +273,34 @@ if(data?.error){
   return;
  }
 
- const total=data.reduce((sum,r)=>sum+Number(r.amount),0);
+ const {data:members,error:memberError}=await db.from("profiles")
+  .select("id,full_name")
+  .eq("role","member");
 
- result.textContent="Total for "+month+": ₦"+total.toLocaleString();
+ if(memberError){
+  result.textContent=memberError.message;
+  return;
  }
+
+ const totals={};
+
+ records.forEach(r=>{
+  totals[r.member_id]=(totals[r.member_id]||0)+Number(r.amount);
+ });
+
+ let total=0;
+ let html="<h3>Member Monthly Contributions</h3>";
+
+ members.forEach(m=>{
+  const amount=totals[m.id]||0;
+  total+=amount;
+  html+="<div class='record'>"+m.full_name+": ₦"+amount.toLocaleString()+"</div>";
+ });
+
+ html+="<h3>Total Collection: ₦"+total.toLocaleString()+"</h3>";
+
+ result.innerHTML=html;
+}
 async function logout(){
  await db.auth.signOut();
  location.reload();
