@@ -266,7 +266,8 @@ if(data?.error){
 
  await loadMembers();
 }
- async function loadRecords(){
+ 
+async function loadRecords(){
  const {data:p,error:profileError}=await db.from("profiles")
  .select("id,role").eq("id",currentUser.id).single();
 
@@ -283,7 +284,7 @@ if(data?.error){
  }
 
  let query=db.from("contributions")
- .select("id,amount,paid_on,note")
+ .select("id,member_id,amount,paid_on,note")
  .order("paid_on",{ascending:false});
 
  if(p.role==="member"){
@@ -323,10 +324,18 @@ if(data?.error){
    .reduce((sum,r)=>sum+Number(r.amount),0);
 
   const {data:members,error:memberError}=await db.from("profiles")
-   .select("id").eq("role","member");
+   .select("id,full_name,phone_number").eq("role","member");
 
   if(memberError){
-   alert(memberError.message);
+   box.textContent=memberError.message;
+   return;
+  }
+
+  const {data:withdrawals,error:wError}=await db.from("withdrawals")
+   .select("member_id,amount,status");
+
+  if(wError){
+   box.textContent=wError.message;
    return;
   }
 
@@ -337,7 +346,49 @@ if(data?.error){
 
   addSummary("Today's Collection",todayTotal);
   addSummary("Monthly Collection",monthTotal);
+
+  const heading=document.createElement("h3");
+  heading.textContent="Members Savings and Balances";
+  box.appendChild(heading);
+
+  members.forEach(m=>{
+   const saved=data
+    .filter(r=>r.member_id===m.id)
+    .reduce((s,r)=>s+Number(r.amount),0);
+
+   const withdrawn=withdrawals
+    .filter(r=>r.member_id===m.id && r.status==="approved")
+    .reduce((s,r)=>s+Number(r.amount),0);
+
+   const balance=saved-withdrawn;
+
+   const card=document.createElement("div");
+   card.className="record";
+
+   const name=document.createElement("h4");
+   name.textContent=m.full_name+" ("+(m.phone_number||"No phone")+")";
+
+   const inText=document.createElement("p");
+   inText.textContent="Total Contributions: ₦"+saved.toLocaleString();
+
+   const outText=document.createElement("p");
+   outText.textContent="Total Withdrawals: ₦"+withdrawn.toLocaleString();
+
+   const balanceText=document.createElement("p");
+   balanceText.style.fontWeight="bold";
+   balanceText.textContent="Current Balance: ₦"+balance.toLocaleString();
+
+   card.appendChild(name);
+   card.appendChild(inText);
+   card.appendChild(outText);
+   card.appendChild(balanceText);
+   box.appendChild(card);
+  });
  }
+
+ const heading=document.createElement("h3");
+ heading.textContent=p.role==="admin"?"All Contribution Records":"My Contribution Records";
+ box.appendChild(heading);
 
  data.forEach(r=>{
   const d=document.createElement("div");
@@ -350,6 +401,7 @@ if(data?.error){
   box.innerHTML+="<p>No contributions yet.</p>";
  }
 }
+
  async function loadMemberProfile(){
  const id=document.getElementById("profileMember").value;
  const box=document.getElementById("memberProfile");
