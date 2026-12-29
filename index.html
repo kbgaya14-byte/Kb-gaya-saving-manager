@@ -70,6 +70,19 @@ button{background:#166534;color:white;border:0;font-weight:bold}
 
 </div>
 
+ <div id="memberWithdrawalArea" hidden>
+ <hr>
+ <h3>My Balance</h3>
+ <div id="memberBalance">Loading...</div>
+
+ <h3>Request Withdrawal</h3>
+ <input id="withdrawAmount" type="number" placeholder="Withdrawal Amount">
+ <button onclick="requestWithdrawal()">Submit Request</button>
+ <p id="withdrawMessage"></p>
+
+ <h3>My Withdrawal History</h3>
+ <div id="myWithdrawals">Loading...</div>
+ </div>
 <h3>Contribution Records</h3>
 <div id="records">Loading...</div>
  <div id="adminStatistics">
