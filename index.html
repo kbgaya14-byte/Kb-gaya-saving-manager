@@ -433,6 +433,81 @@ if(data?.error){
  await loadMembers();
  await loadMemberProfile();
  }
+ async function loadMemberFinance(){
+ const balanceBox=document.getElementById("memberBalance");
+ const historyBox=document.getElementById("myWithdrawals");
+
+ balanceBox.textContent="Loading...";
+ historyBox.textContent="Loading...";
+
+ const {data:contributions,error:cError}=await db.from("contributions")
+ .select("amount")
+ .eq("member_id",currentUser.id);
+
+ if(cError){
+  balanceBox.textContent=cError.message;
+  return;
+ }
+
+ const {data:withdrawals,error:wError}=await db.from("withdrawals")
+ .select("amount,status,requested_at")
+ .eq("member_id",currentUser.id)
+ .order("requested_at",{ascending:false});
+
+ if(wError){
+  balanceBox.textContent=wError.message;
+  return;
+ }
+
+ const totalIn=contributions.reduce((s,r)=>s+Number(r.amount),0);
+
+ const totalOut=withdrawals
+ .filter(r=>r.status==="approved")
+ .reduce((s,r)=>s+Number(r.amount),0);
+
+ const balance=totalIn-totalOut;
+
+ balanceBox.textContent="₦"+balance.toLocaleString();
+
+ historyBox.innerHTML="";
+
+ if(!withdrawals.length){
+  historyBox.textContent="No withdrawal requests yet.";
+  return;
+ }
+
+ withdrawals.forEach(r=>{
+  const item=document.createElement("p");
+  item.textContent="₦"+Number(r.amount).toLocaleString()
+   +" — "+r.status+" — "+new Date(r.requested_at).toLocaleDateString();
+  historyBox.appendChild(item);
+ });
+}
+
+async function requestWithdrawal(){
+ const amount=Number(document.getElementById("withdrawAmount").value);
+ const msg=document.getElementById("withdrawMessage");
+
+ if(!amount || amount<=0){
+  msg.textContent="Enter a valid amount.";
+  return;
+ }
+
+ const {error}=await db.from("withdrawals").insert({
+  member_id:currentUser.id,
+  amount:amount,
+  status:"pending"
+ });
+
+ if(error){
+  msg.textContent=error.message;
+  return;
+ }
+
+ msg.textContent="Withdrawal request submitted successfully!";
+ document.getElementById("withdrawAmount").value="";
+ await loadMemberFinance();
+}
  async function showMonthlyReport(){
  const month=document.getElementById("reportMonth").value;
  const result=document.getElementById("monthlyResult");
