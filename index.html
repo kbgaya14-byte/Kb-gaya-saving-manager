@@ -710,7 +710,8 @@ async function showMonthlyReport(){
  result.innerHTML=html;
 }
 
- async function showMemberHistory(){
+ 
+async function showMemberHistory(){
  const memberId=document.getElementById("historyMember").value;
  const result=document.getElementById("historyResult");
 
@@ -741,69 +742,68 @@ async function showMonthlyReport(){
   return;
  }
 
- let total=0;
+ const {data:withdrawals,error:wError}=await db.from("withdrawals")
+  .select("amount,status,requested_at")
+  .eq("member_id",memberId)
+  .order("requested_at",{ascending:false});
+
+ if(wError){
+  result.textContent=wError.message;
+  return;
+ }
+
+ const totalIn=records.reduce((s,r)=>s+Number(r.amount),0);
+
+ const totalOut=withdrawals
+  .filter(r=>r.status==="approved")
+  .reduce((s,r)=>s+Number(r.amount),0);
+
+ const balance=totalIn-totalOut;
+
  result.innerHTML="";
 
  const heading=document.createElement("h3");
- heading.textContent="History: "+member.full_name;
+ heading.textContent="Financial History: "+member.full_name;
  result.appendChild(heading);
 
- records.forEach(r=>{
-  total+=Number(r.amount);
+ const summary=document.createElement("div");
+ summary.className="record";
+ summary.innerHTML=
+  "<p>Total Contributions: ₦"+totalIn.toLocaleString()+"</p>"+
+  "<p>Total Withdrawals: ₦"+totalOut.toLocaleString()+"</p>"+
+  "<p><b>Current Balance: ₦"+balance.toLocaleString()+"</b></p>";
+ result.appendChild(summary);
 
+ const contributionHeading=document.createElement("h3");
+ contributionHeading.textContent="Contribution History";
+ result.appendChild(contributionHeading);
+
+ records.forEach(r=>{
   const item=document.createElement("div");
   item.className="record";
-  item.textContent="₦"+Number(r.amount).toLocaleString()
+  item.textContent="Contribution: ₦"+Number(r.amount).toLocaleString()
    +" — "+r.paid_on+(r.note?" — "+r.note:"");
-
   result.appendChild(item);
  });
 
- const summary=document.createElement("h3");
- summary.textContent="Total Contributions: ₦"+total.toLocaleString();
- result.appendChild(summary);
+ const withdrawalHeading=document.createElement("h3");
+ withdrawalHeading.textContent="Withdrawal History";
+ result.appendChild(withdrawalHeading);
 
- if(!records.length){
-  result.textContent="No contributions found for this member.";
+ withdrawals.forEach(r=>{
+  const item=document.createElement("div");
+  item.className="record";
+  item.textContent="Withdrawal: ₦"+Number(r.amount).toLocaleString()
+   +" — "+new Date(r.requested_at).toLocaleDateString()
+   +" — "+r.status;
+  result.appendChild(item);
+ });
+
+ if(!records.length && !withdrawals.length){
+  result.innerHTML+="<p>No financial records found for this member.</p>";
  }
- }
- function printMonthlyReport(){
- const report=document.getElementById("monthlyResult");
+}
 
- if(!report.innerHTML.trim()){
-  alert("Please generate a monthly report first.");
-  return;
- }
-
- const printWindow=window.open("","_blank");
-
- if(!printWindow){
-  alert("Please allow pop-ups to print the report.");
-  return;
- }
-
- printWindow.document.write(`
-  <html>
-  <head>
-   <title>K.B Gaya Saving Manager - Monthly Report</title>
-   <style>
-    body{font-family:Arial;padding:25px;}
-    h2,h3{text-align:center;}
-    .record{padding:8px;border-bottom:1px solid #ddd;}
-   </style>
-  </head>
-  <body>
-   <h2>K.B Gaya Saving Manager</h2>
-   <h3>Monthly Contribution Report</h3>
-   ${report.innerHTML}
-  </body>
-  </html>
- `);
-
- printWindow.document.close();
- printWindow.focus();
- printWindow.print();
- }
 async function logout(){
  await db.auth.signOut();
  location.reload();
