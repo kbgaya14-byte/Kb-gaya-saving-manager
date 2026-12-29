@@ -436,6 +436,69 @@ if(data?.error){
  await loadMembers();
  await loadMemberProfile();
  }
+ async function loadWithdrawalRequests(){
+ const box=document.getElementById("adminWithdrawals");
+ box.textContent="Loading requests...";
+
+ const {data,error}=await db.from("withdrawals")
+ .select("id,member_id,amount,status,requested_at,profiles(full_name,phone_number)")
+ .order("requested_at",{ascending:false});
+
+ if(error){
+  box.textContent=error.message;
+  return;
+ }
+
+ box.innerHTML="";
+
+ if(!data.length){
+  box.textContent="No withdrawal requests.";
+  return;
+ }
+
+ data.forEach(r=>{
+  const item=document.createElement("div");
+  item.className="record";
+
+  const name=r.profiles?.full_name||"Member";
+  const phone=r.profiles?.phone_number||"";
+
+  const info=document.createElement("p");
+  info.textContent=name+" ("+phone+") — ₦"+
+   Number(r.amount).toLocaleString()+" — "+r.status;
+
+  item.appendChild(info);
+
+  if(r.status==="pending"){
+   const approve=document.createElement("button");
+   approve.textContent="Approve";
+   approve.onclick=()=>reviewWithdrawal(r.id,"approved");
+   item.appendChild(approve);
+
+   const reject=document.createElement("button");
+   reject.textContent="Reject";
+   reject.onclick=()=>reviewWithdrawal(r.id,"rejected");
+   item.appendChild(reject);
+  }
+
+  box.appendChild(item);
+ });
+}
+
+async function reviewWithdrawal(id,decision){
+ const {data,error}=await db.rpc("review_withdrawal",{
+  p_id:id,
+  p_decision:decision
+ });
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ alert("Withdrawal "+decision+" successfully!");
+ await loadWithdrawalRequests();
+  }
  async function loadMemberFinance(){
  const balanceBox=document.getElementById("memberBalance");
  const historyBox=document.getElementById("myWithdrawals");
