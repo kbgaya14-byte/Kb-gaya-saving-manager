@@ -67,7 +67,10 @@ button{background:#166534;color:white;border:0;font-weight:bold}
 <input id="editMemberName" type="text" placeholder="New Full Name">
 <button onclick="editMember()">Save Changes</button>
 <p id="editMessage"></p>
-
+<hr>
+<h3>Withdrawal Requests</h3>
+<button onclick="loadWithdrawalRequests()">Refresh Requests</button>
+<div id="adminWithdrawals">Loading...</div>
 </div>
 
  <div id="memberWithdrawalArea" hidden>
