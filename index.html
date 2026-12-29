@@ -626,7 +626,8 @@ async function requestWithdrawal(){
  document.getElementById("withdrawAmount").value="";
  await loadMemberFinance();
 }
- async function showMonthlyReport(){
+ 
+async function showMonthlyReport(){
  const month=document.getElementById("reportMonth").value;
  const result=document.getElementById("monthlyResult");
 
@@ -652,6 +653,16 @@ async function requestWithdrawal(){
   return;
  }
 
+ const {data:withdrawals,error:wError}=await db.from("withdrawals")
+  .select("member_id,amount,status,requested_at")
+  .gte("requested_at",start+"T00:00:00")
+  .lt("requested_at",end+"T00:00:00");
+
+ if(wError){
+  result.textContent=wError.message;
+  return;
+ }
+
  const {data:members,error:memberError}=await db.from("profiles")
   .select("id,full_name")
   .eq("role","member");
@@ -661,25 +672,44 @@ async function requestWithdrawal(){
   return;
  }
 
- const totals={};
-
- records.forEach(r=>{
-  totals[r.member_id]=(totals[r.member_id]||0)+Number(r.amount);
- });
-
- let total=0;
+ let totalIn=0;
+ let totalOut=0;
  let html="<h3>Member Monthly Contributions</h3>";
 
  members.forEach(m=>{
-  const amount=totals[m.id]||0;
-  total+=amount;
-  html+="<div class='record'>"+m.full_name+": ₦"+amount.toLocaleString()+"</div>";
+  const saved=records
+   .filter(r=>r.member_id===m.id)
+   .reduce((s,r)=>s+Number(r.amount),0);
+
+  const withdrawn=withdrawals
+   .filter(r=>r.member_id===m.id && r.status==="approved")
+   .reduce((s,r)=>s+Number(r.amount),0);
+
+  const balance=saved-withdrawn;
+
+  totalIn+=saved;
+  totalOut+=withdrawn;
+
+  html+="<div class='record'>";
+  html+="<h4>"+m.full_name+"</h4>";
+  html+="<p>Monthly Contributions: ₦"+saved.toLocaleString()+"</p>";
+  html+="<p>Monthly Withdrawals: ₦"+withdrawn.toLocaleString()+"</p>";
+  html+="<p><b>Monthly Balance: ₦"+balance.toLocaleString()+"</b></p>";
+
+  withdrawals.filter(r=>r.member_id===m.id).forEach(r=>{
+   html+="<p>Withdrawal: ₦"+Number(r.amount).toLocaleString()+" — "+r.status+"</p>";
+  });
+
+  html+="</div>";
  });
 
- html+="<h3>Total Collection: ₦"+total.toLocaleString()+"</h3>";
+ html+="<h3>Total Collection: ₦"+totalIn.toLocaleString()+"</h3>";
+ html+="<h3>Total Approved Withdrawals: ₦"+totalOut.toLocaleString()+"</h3>";
+ html+="<h3>Net Monthly Balance: ₦"+(totalIn-totalOut).toLocaleString()+"</h3>";
 
  result.innerHTML=html;
 }
+
  async function showMemberHistory(){
  const memberId=document.getElementById("historyMember").value;
  const result=document.getElementById("historyResult");
