@@ -168,6 +168,10 @@ ps.innerHTML='<option value="">Select Member</option>';
   o.textContent=m.full_name;
   s.appendChild(o);
 
+  const po=document.createElement("option");
+po.value=m.id;
+po.textContent=m.full_name;
+ps.appendChild(po);
   const ho=document.createElement("option");
   ho.value=m.id;
   ho.textContent=m.full_name;
