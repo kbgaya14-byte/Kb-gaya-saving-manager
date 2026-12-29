@@ -158,10 +158,17 @@ async function loadDashboard(){
  document.getElementById("dashboard").hidden=false;
  document.getElementById("welcome").textContent="Welcome, "+p.full_name;
 
+ document.getElementById("adminArea").hidden=p.role!=="admin";
+ document.getElementById("memberWithdrawalArea").hidden=p.role!=="member";
+
  if(p.role==="admin"){
-  document.getElementById("adminArea").hidden=false;
   await loadMembers();
  }
+
+ if(p.role==="member"){
+  await loadMemberFinance();
+ }
+
  await loadRecords();
 }
 
