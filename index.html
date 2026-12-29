@@ -383,6 +383,36 @@ if(data?.error){
   box.appendChild(document.createTextNode("No contributions yet."));
  }
  }
+ async function editMember(){
+ const id=document.getElementById("profileMember").value;
+ const name=document.getElementById("editMemberName").value.trim();
+ const msg=document.getElementById("editMessage");
+
+ if(!id){
+  msg.textContent="Please select a member.";
+  return;
+ }
+
+ if(!name){
+  msg.textContent="Enter the new member name.";
+  return;
+ }
+
+ const {error}=await db.from("profiles")
+ .update({full_name:name})
+ .eq("id",id)
+ .eq("role","member");
+
+ if(error){
+  msg.textContent=error.message;
+  return;
+ }
+
+ msg.textContent="Member name updated successfully!";
+ document.getElementById("editMemberName").value="";
+ await loadMembers();
+ await loadMemberProfile();
+ }
  async function showMonthlyReport(){
  const month=document.getElementById("reportMonth").value;
  const result=document.getElementById("monthlyResult");
