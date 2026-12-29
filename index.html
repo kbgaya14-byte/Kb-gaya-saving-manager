@@ -223,7 +223,6 @@ if(data?.error){
  await loadMembers();
 }
  async function loadRecords(){
- async function loadRecords(){
  const {data:p,error:profileError}=await db.from("profiles")
  .select("id,role").eq("id",currentUser.id).single();
 
