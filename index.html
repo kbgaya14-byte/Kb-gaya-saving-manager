@@ -52,6 +52,15 @@ button{background:#166534;color:white;border:0;font-weight:bold}
 <textarea id="note" placeholder="Note"></textarea>
 <button onclick="saveContribution()">Save Contribution</button>
 <p id="saveMessage"></p>
+ <hr>
+<h3>Member Profile</h3>
+<select id="profileMember">
+ <option value="">Select Member</option>
+</select>
+<button onclick="loadMemberProfile()">View Profile</button>
+<div id="memberProfile">
+ Select a member to view profile.
+</div>
 </div>
 
 <h3>Contribution Records</h3>
