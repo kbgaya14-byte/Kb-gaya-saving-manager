@@ -320,6 +320,62 @@ if(data?.error){
   box.innerHTML+="<p>No contributions yet.</p>";
  }
 }
+ async function loadMemberProfile(){
+ const id=document.getElementById("profileMember").value;
+ const box=document.getElementById("memberProfile");
+
+ if(!id){
+  box.textContent="Please select a member.";
+  return;
+ }
+
+ box.textContent="Loading profile...";
+
+ const {data:member,error:memberError}=await db.from("profiles")
+ .select("full_name,phone_number")
+ .eq("id",id).single();
+
+ if(memberError){
+  box.textContent=memberError.message;
+  return;
+ }
+
+ const {data:records,error}=await db.from("contributions")
+ .select("amount,paid_on,note")
+ .eq("member_id",id)
+ .order("paid_on",{ascending:false});
+
+ if(error){
+  box.textContent=error.message;
+  return;
+ }
+
+ const total=records.reduce((sum,r)=>sum+Number(r.amount),0);
+
+ box.innerHTML="";
+
+ const name=document.createElement("p");
+ name.textContent="Name: "+member.full_name;
+ box.appendChild(name);
+
+ const phone=document.createElement("p");
+ phone.textContent="Phone: "+(member.phone_number||"Not available");
+ box.appendChild(phone);
+
+ const savings=document.createElement("h3");
+ savings.textContent="Total Savings: ₦"+total.toLocaleString();
+ box.appendChild(savings);
+
+ records.forEach(r=>{
+  const item=document.createElement("p");
+  item.textContent="₦"+Number(r.amount).toLocaleString()+" — "+r.paid_on+(r.note?" — "+r.note:"");
+  box.appendChild(item);
+ });
+
+ if(!records.length){
+  box.appendChild(document.createTextNode("No contributions yet."));
+ }
+ }
  async function showMonthlyReport(){
  const month=document.getElementById("reportMonth").value;
  const result=document.getElementById("monthlyResult");
