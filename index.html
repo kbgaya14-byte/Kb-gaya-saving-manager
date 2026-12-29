@@ -160,6 +160,8 @@ async function loadMembers(){
  const h=document.getElementById("historyMember");
  h.innerHTML='<option value="">Select Member</option>';
 
+ const ps=document.getElementById("profileMember");
+ps.innerHTML='<option value="">Select Member</option>';
  data.forEach(m=>{
   const o=document.createElement("option");
   o.value=m.id;
