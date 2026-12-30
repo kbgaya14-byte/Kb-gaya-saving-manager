@@ -445,11 +445,13 @@ box.appendChild(recordsHeading);
   box.appendChild(d);
  });
 
- if(!data.length){
+if(!data.length){
   box.innerHTML+="<p>No contributions yet.</p>";
  }
 }
+}
 
+async function loadMemberProfile(){
  async function loadMemberProfile(){
  const id=document.getElementById("profileMember").value;
  const box=document.getElementById("memberProfile");
