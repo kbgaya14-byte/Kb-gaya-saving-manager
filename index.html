@@ -412,7 +412,27 @@ members.forEach(m=>{
 
  tbody.appendChild(tr);
 });
+const totalRow=document.createElement("tr");
+totalRow.style.background="#14532d";
+totalRow.style.color="white";
+totalRow.style.fontWeight="bold";
 
+[
+ "TOTAL",
+ "₦"+membersTotalIn.toLocaleString(),
+ "₦"+membersTotalOut.toLocaleString(),
+ "₦"+(membersTotalIn-membersTotalOut).toLocaleString()
+].forEach(value=>{
+ const td=document.createElement("td");
+ td.textContent=value;
+ td.style.padding="12px 8px";
+ totalRow.appendChild(td);
+});
+
+tbody.appendChild(totalRow);
+
+tableWrap.appendChild(table);
+box.appendChild(tableWrap);
 const totalRow=document.createElement("tr");
 totalRow.style.background="#14532d";
 totalRow.style.color="white";
