@@ -628,7 +628,6 @@ async function requestWithdrawal(){
 }
  
 
-
 function printMonthlyReport(){
  const report=document.getElementById("monthlyResult");
 
@@ -640,54 +639,37 @@ function printMonthlyReport(){
  const printWindow=window.open("","_blank");
 
  if(!printWindow){
-  alert("Please allow pop-ups.");
+  alert("Allow pop-ups to print the report.");
   return;
  }
 
+ printWindow.document.open();
  printWindow.document.write(`
  <!DOCTYPE html>
  <html>
  <head>
- <title>K.B Gaya - Monthly Report</title>
+ <title>KB Gaya Monthly Report</title>
+ <meta name="viewport" content="width=device-width, initial-scale=1">
  <style>
- body{
-  font-family:Arial,sans-serif;
-  padding:20px;
-  color:#222;
- }
- h2,h3{
-  text-align:center;
- }
- .monthly-table-wrap{
-  width:100%;
-  overflow:visible;
- }
- .monthly-table{
-  width:100%;
-  border-collapse:collapse;
-  font-size:12px;
+ body{font-family:Arial,sans-serif;padding:20px;color:#222}
+ h2,h3{text-align:center}
+ .monthly-table-wrap{width:100%;overflow:visible}
+ .monthly-table{width:100%;border-collapse:collapse;font-size:12px}
+ .monthly-table th,.monthly-table td{
+  border:1px solid #ccc;padding:9px;text-align:left
  }
  .monthly-table th{
-  background:#14532d !important;
-  color:white !important;
-  padding:10px 6px;
-  border:1px solid #ddd;
+  background:#14532d;color:white;
   -webkit-print-color-adjust:exact;
-  print-color-adjust:exact;
- }
- .monthly-table td{
-  padding:9px 6px;
-  border:1px solid #ddd;
+  print-color-adjust:exact
  }
  .total-row{
-  background:#14532d !important;
-  color:white !important;
-  font-weight:bold;
+  background:#14532d;color:white;font-weight:bold;
   -webkit-print-color-adjust:exact;
-  print-color-adjust:exact;
+  print-color-adjust:exact
  }
  @media print{
-  body{padding:0;}
+  body{padding:0}
  }
  </style>
  </head>
@@ -698,15 +680,14 @@ function printMonthlyReport(){
  </body>
  </html>
  `);
-
  printWindow.document.close();
- printWindow.onload=function(){
+
+ printWindow.onload=()=>{
   printWindow.focus();
   printWindow.print();
  };
 }
 
- 
 async function showMonthlyReport(){
  const month=document.getElementById("reportMonth").value;
  const result=document.getElementById("monthlyResult");
