@@ -627,6 +627,7 @@ async function requestWithdrawal(){
  await loadMemberFinance();
 }
  
+
 async function showMonthlyReport(){
  const month=document.getElementById("reportMonth").value;
  const result=document.getElementById("monthlyResult");
@@ -674,7 +675,60 @@ async function showMonthlyReport(){
 
  let totalIn=0;
  let totalOut=0;
- let html="<h3>Member Monthly Contributions</h3>";
+
+ let html=`
+ <style>
+ .monthly-table-wrap{
+  width:100%;
+  overflow-x:auto;
+  margin-top:12px;
+ }
+ .monthly-table{
+  width:100%;
+  min-width:520px;
+  border-collapse:collapse;
+  font-family:Arial,sans-serif;
+  font-size:13px;
+ }
+ .monthly-table th{
+  background:#14532d;
+  color:white;
+  padding:12px 8px;
+  text-align:left;
+  white-space:nowrap;
+ }
+ .monthly-table td{
+  padding:12px 8px;
+  border-bottom:1px solid #ddd;
+  white-space:nowrap;
+ }
+ .monthly-table tr:nth-child(even){
+  background:#f3f7f4;
+ }
+ .monthly-table .balance{
+  color:#14532d;
+  font-weight:bold;
+ }
+ .monthly-table .total-row{
+  background:#14532d;
+  color:white;
+  font-weight:bold;
+ }
+ </style>
+
+ <h3>Member Monthly Contributions</h3>
+ <div class="monthly-table-wrap">
+ <table class="monthly-table">
+ <thead>
+ <tr>
+ <th>Member Name</th>
+ <th>Contributions</th>
+ <th>Withdrawals</th>
+ <th>Balance</th>
+ </tr>
+ </thead>
+ <tbody>
+ `;
 
  members.forEach(m=>{
   const saved=records
@@ -690,22 +744,27 @@ async function showMonthlyReport(){
   totalIn+=saved;
   totalOut+=withdrawn;
 
-  html+="<div class='record'>";
-  html+="<h4>"+m.full_name+"</h4>";
-  html+="<p>Monthly Contributions: ₦"+saved.toLocaleString()+"</p>";
-  html+="<p>Monthly Withdrawals: ₦"+withdrawn.toLocaleString()+"</p>";
-  html+="<p><b>Monthly Balance: ₦"+balance.toLocaleString()+"</b></p>";
-
-  withdrawals.filter(r=>r.member_id===m.id).forEach(r=>{
-   html+="<p>Withdrawal: ₦"+Number(r.amount).toLocaleString()+" — "+r.status+"</p>";
-  });
-
-  html+="</div>";
+  html+=`
+  <tr>
+   <td>${m.full_name}</td>
+   <td>₦${saved.toLocaleString()}</td>
+   <td>₦${withdrawn.toLocaleString()}</td>
+   <td class="balance">₦${balance.toLocaleString()}</td>
+  </tr>
+  `;
  });
 
- html+="<h3>Total Collection: ₦"+totalIn.toLocaleString()+"</h3>";
- html+="<h3>Total Approved Withdrawals: ₦"+totalOut.toLocaleString()+"</h3>";
- html+="<h3>Net Monthly Balance: ₦"+(totalIn-totalOut).toLocaleString()+"</h3>";
+ html+=`
+ <tr class="total-row">
+  <td>TOTAL</td>
+  <td>₦${totalIn.toLocaleString()}</td>
+  <td>₦${totalOut.toLocaleString()}</td>
+  <td>₦${(totalIn-totalOut).toLocaleString()}</td>
+ </tr>
+ </tbody>
+ </table>
+ </div>
+ `;
 
  result.innerHTML=html;
 }
