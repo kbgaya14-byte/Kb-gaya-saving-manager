@@ -240,7 +240,7 @@ async function addMember(){
  const msg=document.getElementById("memberMessage");
  msg.textContent="Adding member...";
 
- const {data,error}=await db.functions.invoke("Create-member",{
+ const {data,error}=await db.functions.invoke("create-member",{
   body:{full_name,phone_number,password}
  });
 
