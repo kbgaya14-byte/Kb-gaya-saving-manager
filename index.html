@@ -628,6 +628,17 @@ async function requestWithdrawal(){
 }
  
 
+function printMonthlyReport(){
+ const report=document.getElementById("monthlyResult");
+
+ if(!report || !report.innerHTML.trim()){
+  alert("Please generate a monthly report first.");
+  return;
+ }
+
+ window.print();
+}
+ 
 async function showMonthlyReport(){
  const month=document.getElementById("reportMonth").value;
  const result=document.getElementById("monthlyResult");
