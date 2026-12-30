@@ -434,9 +434,9 @@ tbody.appendChild(totalRow);
 tableWrap.appendChild(table);
 box.appendChild(tableWrap);
 
- const heading=document.createElement("h3");
- heading.textContent=p.role==="admin"?"All Contribution Records":"My Contribution Records";
- box.appendChild(heading);
+ const recordsHeading=document.createElement("h3");
+recordsHeading.textContent=p.role==="admin"?"All Contribution Records":"My Contribution Records";
+box.appendChild(recordsHeading);
 
  data.forEach(r=>{
   const d=document.createElement("div");
