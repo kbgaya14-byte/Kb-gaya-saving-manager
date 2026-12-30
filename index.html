@@ -247,7 +247,7 @@ async function addMember(){
   return;
  }
 
- const {data,error}=await db.functions.invoke("create-member",{
+ const {data,error}=await db.functions.invoke("Create-member",{
   body:{full_name,phone_number,password},
   headers:{
    Authorization:"Bearer "+session.access_token
