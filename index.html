@@ -628,6 +628,7 @@ async function requestWithdrawal(){
 }
  
 
+
 function printMonthlyReport(){
  const report=document.getElementById("monthlyResult");
 
@@ -636,8 +637,75 @@ function printMonthlyReport(){
   return;
  }
 
- window.print();
+ const printWindow=window.open("","_blank");
+
+ if(!printWindow){
+  alert("Please allow pop-ups.");
+  return;
+ }
+
+ printWindow.document.write(`
+ <!DOCTYPE html>
+ <html>
+ <head>
+ <title>K.B Gaya - Monthly Report</title>
+ <style>
+ body{
+  font-family:Arial,sans-serif;
+  padding:20px;
+  color:#222;
+ }
+ h2,h3{
+  text-align:center;
+ }
+ .monthly-table-wrap{
+  width:100%;
+  overflow:visible;
+ }
+ .monthly-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+ }
+ .monthly-table th{
+  background:#14532d !important;
+  color:white !important;
+  padding:10px 6px;
+  border:1px solid #ddd;
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+ }
+ .monthly-table td{
+  padding:9px 6px;
+  border:1px solid #ddd;
+ }
+ .total-row{
+  background:#14532d !important;
+  color:white !important;
+  font-weight:bold;
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+ }
+ @media print{
+  body{padding:0;}
+ }
+ </style>
+ </head>
+ <body>
+ <h2>K.B Gaya Saving Manager</h2>
+ <h3>Monthly Contribution Report</h3>
+ ${report.innerHTML}
+ </body>
+ </html>
+ `);
+
+ printWindow.document.close();
+ printWindow.onload=function(){
+  printWindow.focus();
+  printWindow.print();
+ };
 }
+
  
 async function showMonthlyReport(){
  const month=document.getElementById("reportMonth").value;
