@@ -351,40 +351,89 @@ async function loadRecords(){
   heading.textContent="Members Savings and Balances";
   box.appendChild(heading);
 
-  members.forEach(m=>{
-   const saved=data
-    .filter(r=>r.member_id===m.id)
-    .reduce((s,r)=>s+Number(r.amount),0);
 
-   const withdrawn=withdrawals
-    .filter(r=>r.member_id===m.id && r.status==="approved")
-    .reduce((s,r)=>s+Number(r.amount),0);
+let membersTotalIn=0;
+let membersTotalOut=0;
 
-   const balance=saved-withdrawn;
+const tableWrap=document.createElement("div");
+tableWrap.style.overflowX="auto";
 
-   const card=document.createElement("div");
-   card.className="record";
+const table=document.createElement("table");
+table.style.width="100%";
+table.style.minWidth="500px";
+table.style.borderCollapse="collapse";
+table.style.fontSize="13px";
 
-   const name=document.createElement("h4");
-   name.textContent=m.full_name+" ("+(m.phone_number||"No phone")+")";
+table.innerHTML=`
+ <thead>
+  <tr style="background:#14532d;color:white">
+   <th style="padding:12px">Member Name</th>
+   <th style="padding:12px">Contributions</th>
+   <th style="padding:12px">Withdrawals</th>
+   <th style="padding:12px">Balance</th>
+  </tr>
+ </thead>
+ <tbody></tbody>
+`;
 
-   const inText=document.createElement("p");
-   inText.textContent="Total Contributions: ₦"+saved.toLocaleString();
+const tbody=table.querySelector("tbody");
 
-   const outText=document.createElement("p");
-   outText.textContent="Total Withdrawals: ₦"+withdrawn.toLocaleString();
+members.forEach(m=>{
+ const saved=data
+  .filter(r=>r.member_id===m.id)
+  .reduce((s,r)=>s+Number(r.amount),0);
 
-   const balanceText=document.createElement("p");
-   balanceText.style.fontWeight="bold";
-   balanceText.textContent="Current Balance: ₦"+balance.toLocaleString();
+ const withdrawn=withdrawals
+  .filter(r=>r.member_id===m.id && r.status==="approved")
+  .reduce((s,r)=>s+Number(r.amount),0);
 
-   card.appendChild(name);
-   card.appendChild(inText);
-   card.appendChild(outText);
-   card.appendChild(balanceText);
-   box.appendChild(card);
-  });
- }
+ const balance=saved-withdrawn;
+
+ membersTotalIn+=saved;
+ membersTotalOut+=withdrawn;
+
+ const tr=document.createElement("tr");
+ tr.style.borderBottom="1px solid #ddd";
+
+ [m.full_name,
+  "₦"+saved.toLocaleString(),
+  "₦"+withdrawn.toLocaleString(),
+  "₦"+balance.toLocaleString()
+ ].forEach((value,index)=>{
+  const td=document.createElement("td");
+  td.textContent=value;
+  td.style.padding="12px 8px";
+  if(index===3){
+   td.style.color="#14532d";
+   td.style.fontWeight="bold";
+  }
+  tr.appendChild(td);
+ });
+
+ tbody.appendChild(tr);
+});
+
+const totalRow=document.createElement("tr");
+totalRow.style.background="#14532d";
+totalRow.style.color="white";
+totalRow.style.fontWeight="bold";
+
+[
+ "TOTAL",
+ "₦"+membersTotalIn.toLocaleString(),
+ "₦"+membersTotalOut.toLocaleString(),
+ "₦"+(membersTotalIn-membersTotalOut).toLocaleString()
+].forEach(value=>{
+ const td=document.createElement("td");
+ td.textContent=value;
+ td.style.padding="12px 8px";
+ totalRow.appendChild(td);
+});
+
+tbody.appendChild(totalRow);
+
+tableWrap.appendChild(table);
+box.appendChild(tableWrap);
 
  const heading=document.createElement("h3");
  heading.textContent=p.role==="admin"?"All Contribution Records":"My Contribution Records";
