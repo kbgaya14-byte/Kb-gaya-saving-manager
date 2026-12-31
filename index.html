@@ -531,7 +531,9 @@ box.appendChild(tableWrap);
  }
  async function editMember(){
  const id=document.getElementById("profileMember").value;
- const name=document.getElementById("editMemberName").value.trim();
+ const full_name=document.getElementById("editMemberName").value.trim();
+ const phone_number=document.getElementById("editMemberPhone").value.trim();
+ const password=document.getElementById("editMemberPassword").value;
  const msg=document.getElementById("editMessage");
 
  if(!id){
@@ -539,26 +541,56 @@ box.appendChild(tableWrap);
   return;
  }
 
- if(!name){
-  msg.textContent="Enter the new member name.";
+ if(!full_name || !phone_number){
+  msg.textContent="Enter member name and phone number.";
   return;
  }
 
- const {error}=await db.from("profiles")
- .update({full_name:name})
- .eq("id",id)
- .eq("role","member");
+ msg.textContent="Updating member...";
+
+ const {data:{session}}=await db.auth.getSession();
+
+ if(!session){
+  msg.textContent="Please login again.";
+  return;
+ }
+
+ const {data,error}=await db.functions.invoke("update-member",{
+  body:{
+   member_id:id,
+   full_name:full_name,
+   phone_number:phone_number,
+   password:password
+  },
+  headers:{
+   Authorization:"Bearer "+session.access_token
+  }
+ });
 
  if(error){
-  msg.textContent=error.message;
+  let details=error.message;
+  try{
+   const body=await error.context.json();
+   details=body.error || body.message || JSON.stringify(body);
+  }catch(e){}
+  msg.textContent="Error: "+details;
   return;
  }
 
- msg.textContent="Member name updated successfully!";
+ if(data?.error){
+  msg.textContent="Error: "+data.error;
+  return;
+ }
+
+ msg.textContent="Member updated successfully!";
+
  document.getElementById("editMemberName").value="";
+ document.getElementById("editMemberPhone").value="";
+ document.getElementById("editMemberPassword").value="";
+
  await loadMembers();
  await loadMemberProfile();
- }
+}
  async function loadWithdrawalRequests(){
  const box=document.getElementById("adminWithdrawals");
  box.textContent="Loading requests...";
