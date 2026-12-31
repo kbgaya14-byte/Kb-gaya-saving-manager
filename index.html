@@ -446,21 +446,7 @@ tbody.appendChild(totalRow);
 tableWrap.appendChild(table);
 box.appendChild(tableWrap);
 
- const recordsHeading=document.createElement("h3");
-recordsHeading.textContent=p.role==="admin"?"All Contribution Records":"My Contribution Records";
-box.appendChild(recordsHeading);
-
- data.forEach(r=>{
-  const d=document.createElement("div");
-  d.className="record";
-  d.textContent="₦"+Number(r.amount).toLocaleString()+" — "+r.paid_on+(r.note?" — "+r.note:"");
-  box.appendChild(d);
- });
-
-if(!data.length){
-  box.innerHTML+="<p>No contributions yet.</p>";
  }
-}
 }
 
  async function loadMemberProfile(){
